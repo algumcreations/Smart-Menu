@@ -99,7 +99,16 @@
             </div>
 
             <!-- Live Total & Place Order Button -->
-            <div class="flex items-center gap-2.5 sm:gap-3.5">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button
+                    onclick="openOrdersModal()"
+                    title="My Past Orders (15 Days)"
+                    class="relative flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 font-bold text-xs px-2.5 sm:px-3 py-2 rounded-xl transition active:scale-95"
+                >
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">My Orders</span>
+                    <span id="history-badge" class="hidden absolute -top-1.5 -right-1.5 bg-stone-900 text-white text-[10px] font-extrabold w-4 h-4 rounded-full items-center justify-center">0</span>
+                </button>
                 <div class="text-right">
                     <p class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">Live Total</p>
                     <p id="header-total" class="text-base sm:text-xl font-extrabold text-orange-700 leading-none">₹0</p>
@@ -291,6 +300,29 @@
         </div>
     </div>
 
+    <!-- MY ORDERS HISTORY MODAL (15 Days Saved) -->
+    <div id="orders-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm">
+        <div class="bg-white border border-stone-200 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-orange-50/70">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-lg">My Recent Orders</h3>
+                        <p class="text-[11px] text-stone-500 font-medium">Saved on this device for 15 days</p>
+                    </div>
+                </div>
+                <button onclick="closeOrdersModal()" class="p-2 rounded-full hover:bg-stone-200/70 text-stone-500 hover:text-stone-900 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="orders-history-list" class="p-5 overflow-y-auto space-y-3 flex-grow bg-stone-50/50">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
     <!-- CUSTOM TOAST NOTIFICATION -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2.5 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium border border-stone-700">
         <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
@@ -304,6 +336,9 @@
         const DELIVERY_CHARGE = 39;
         const STORAGE_CART_KEY = "spice_slice_cart_v2";
         const STORAGE_CUST_KEY = "spice_slice_customer_v2";
+        const STORAGE_HISTORY_KEY = "spice_slice_order_history_v1";
+        const CART_EXPIRY_MS = 30 * 60 * 1000; // 30 Minutes
+        const HISTORY_EXPIRY_MS = 15 * 24 * 60 * 60 * 1000; // 15 Days
 
         // Rich Example Menu Data
         const menuData = [
@@ -406,17 +441,29 @@
 
         function loadFromStorage() {
             try {
-                const savedCart = localStorage.getItem(STORAGE_CART_KEY);
-                if (savedCart) {
-                    const parsed = JSON.parse(savedCart);
-                    // Validate items still exist in menuData
-                    Object.keys(parsed).forEach(id => {
-                        const found = findItemById(id);
-                        if (found && parsed[id].qty > 0) {
-                            cart[id] = { item: found, qty: parsed[id].qty };
+                // 1. Load Active Cart (30-min auto-expiry)
+                const savedCartRaw = localStorage.getItem(STORAGE_CART_KEY);
+                if (savedCartRaw) {
+                    const parsedWrapper = JSON.parse(savedCartRaw);
+                    const now = Date.now();
+                    if (parsedWrapper && parsedWrapper.timestamp && parsedWrapper.items) {
+                        if (now - parsedWrapper.timestamp < CART_EXPIRY_MS) {
+                            Object.keys(parsedWrapper.items).forEach(id => {
+                                const found = findItemById(id);
+                                if (found && parsedWrapper.items[id].qty > 0) {
+                                    cart[id] = { item: found, qty: parsedWrapper.items[id].qty };
+                                }
+                            });
+                        } else {
+                            localStorage.removeItem(STORAGE_CART_KEY);
+                            showToast("Your previous cart expired (30 mins) and was refreshed!");
                         }
-                    });
+                    } else {
+                        localStorage.removeItem(STORAGE_CART_KEY);
+                    }
                 }
+
+                // 2. Load Customer Details
                 const savedCust = localStorage.getItem(STORAGE_CUST_KEY);
                 if (savedCust) {
                     const c = JSON.parse(savedCust);
@@ -425,6 +472,9 @@
                     if (c.address) document.getElementById("cust-address").value = c.address;
                     if (c.note) document.getElementById("cust-note").value = c.note;
                 }
+
+                // 3. Clean & Update Order History Badge (15 days)
+                updateHistoryBadge();
             } catch (e) {
                 console.warn("LocalStorage load error:", e);
             }
@@ -432,10 +482,130 @@
 
         function saveCartToStorage() {
             try {
-                localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+                const payload = {
+                    timestamp: Date.now(),
+                    items: cart
+                };
+                localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(payload));
             } catch (e) {
                 console.warn("LocalStorage save error:", e);
             }
+        }
+
+        function getOrderHistory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+                if (!raw) return [];
+                const list = JSON.parse(raw);
+                const now = Date.now();
+                const valid = list.filter(order => (now - order.timestamp) < HISTORY_EXPIRY_MS);
+                if (valid.length !== list.length) {
+                    localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(valid));
+                }
+                return valid;
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveOrderToHistory(orderObj) {
+            try {
+                const history = getOrderHistory();
+                history.unshift(orderObj);
+                localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(history));
+                updateHistoryBadge();
+            } catch (e) {
+                console.warn("History save error:", e);
+            }
+        }
+
+        function updateHistoryBadge() {
+            const history = getOrderHistory();
+            const badge = document.getElementById("history-badge");
+            if (!badge) return;
+            if (history.length > 0) {
+                badge.textContent = history.length;
+                badge.classList.remove("hidden");
+                badge.classList.add("flex");
+            } else {
+                badge.classList.add("hidden");
+                badge.classList.remove("flex");
+            }
+        }
+
+        function openOrdersModal() {
+            const history = getOrderHistory();
+            const container = document.getElementById("orders-history-list");
+            container.innerHTML = "";
+
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10">
+                        <i data-lucide="receipt" class="w-10 h-10 text-stone-300 mx-auto mb-2"></i>
+                        <p class="font-bold text-stone-700">No recent orders found</p>
+                        <p class="text-xs text-stone-500 mt-1">Orders you place will appear here for 15 days.</p>
+                    </div>
+                `;
+            } else {
+                history.forEach((order, idx) => {
+                    const dateStr = new Date(order.timestamp).toLocaleString("en-IN", {
+                        day: "numeric", month: "short", year: "numeric",
+                        hour: "2-digit", minute: "2-digit"
+                    });
+                    const itemsList = order.items.map(i => `<li class="flex justify-between text-xs text-stone-700"><span>${i.name} × ${i.qty}</span><span class="font-bold">₹${i.price * i.qty}</span></li>`).join("");
+
+                    container.innerHTML += `
+                        <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
+                            <div class="flex items-center justify-between border-b border-stone-100 pb-2 mb-2.5">
+                                <div>
+                                    <span class="text-xs font-extrabold text-orange-700">Order #${order.orderId}</span>
+                                    <p class="text-[11px] text-stone-500">${dateStr}</p>
+                                </div>
+                                <span class="text-sm font-extrabold text-stone-900">₹${order.grandTotal}</span>
+                            </div>
+                            <ul class="space-y-1 mb-3">${itemsList}</ul>
+                            <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+                                <span class="text-[11px] text-stone-500 truncate max-w-[180px]">${order.address}</span>
+                                <button onclick="reorderFromHistory(${idx})" class="text-xs font-bold bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white border border-orange-200 px-3 py-1.5 rounded-lg transition">
+                                    Reorder
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            const modal = document.getElementById("orders-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            lucide.createIcons();
+        }
+
+        function closeOrdersModal() {
+            const modal = document.getElementById("orders-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.style.overflow = "";
+        }
+
+        function reorderFromHistory(idx) {
+            const history = getOrderHistory();
+            const order = history[idx];
+            if (!order) return;
+
+            cart = {};
+            order.items.forEach(i => {
+                const found = findItemById(i.id);
+                if (found) {
+                    cart[i.id] = { item: found, qty: i.qty };
+                }
+            });
+            saveCartToStorage();
+            updateTotalsUI();
+            renderMenu(document.getElementById("menu-search").value);
+            closeOrdersModal();
+            showToast("Previous order items added to your cart!");
         }
 
         function saveCustomerDetails() {
@@ -794,6 +964,18 @@
             const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
             const grandTotal = subtotal + deliveryFee;
 
+            // Save order in 15-day local history
+            const orderRecord = {
+                orderId: Math.floor(100000 + Math.random() * 900000),
+                timestamp: Date.now(),
+                name, phone, address, note,
+                subtotal, deliveryFee, grandTotal,
+                items: entries.map(({ item, qty }) => ({
+                    id: item.id, name: item.name, price: item.price, qty, veg: item.veg
+                }))
+            };
+            saveOrderToHistory(orderRecord);
+
             let message = `🍽️ *NEW ORDER - Spice & Slice Royale*\n`;
             message += `━━━━━━━━━━━━━━━━━━━━\n`;
             message += `*Customer Details:*\n`;
@@ -814,6 +996,8 @@
 
             const whatsappURL = `https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(message)}`;
             window.open(whatsappURL, "_blank");
+            closeCheckoutModal();
+            showToast("Order saved to 'My Orders' (15 days)!");
         }
     </script>
 </body>
