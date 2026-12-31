@@ -8,7 +8,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -20,13 +20,11 @@
                         serif: ['Playfair Display', 'serif'],
                     },
                     colors: {
-                        gold: {
-                            400: '#facc15',
-                            500: '#eab308',
-                            600: '#ca8a04',
-                        },
-                        obsidian: '#0b0f17',
-                        cardbg: '#131b2c',
+                        cream: '#FFFBF5',
+                        saffron: '#EA580C',
+                        royal: '#7C2D12',
+                        spice: '#C2410C',
+                        cardbg: '#FFFFFF',
                     }
                 }
             }
@@ -34,8 +32,8 @@
     </script>
     <style>
         body {
-            background-color: #0b0f17;
-            color: #f8fafc;
+            background-color: #FFFBF5;
+            color: #1C1917;
             scroll-behavior: smooth;
         }
         /* Custom Scrollbar */
@@ -43,14 +41,14 @@
             width: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #0b0f17;
+            background: #FFFBF5;
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: #D6D3D1;
             border-radius: 10px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #eab308;
+            background: #EA580C;
         }
         /* Accordion Smooth Transition */
         .accordion-content {
@@ -60,7 +58,7 @@
             opacity: 0;
         }
         .accordion-content.open {
-            max-height: 2500px;
+            max-height: 3000px;
             opacity: 1;
         }
         .chevron-icon {
@@ -69,94 +67,123 @@
         .open .chevron-icon {
             transform: rotate(180deg);
         }
-        /* Pulse animation for order button when items > 0 */
+        /* Soft Pulse for Place Order Button when Cart has items */
         @keyframes soft-pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.4); }
-            50% { box-shadow: 0 0 0 10px rgba(234, 179, 8, 0); }
+            0%, 100% { box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35); }
+            50% { box-shadow: 0 4px 24px rgba(234, 88, 12, 0.65); }
         }
         .pulse-active {
             animation: soft-pulse 2s infinite;
         }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col selection:bg-orange-200 selection:text-orange-950">
 
-    <!-- STICKY TOP HEADER (Contains Live Total & Place Order Button) -->
-    <header class="sticky top-0 z-50 bg-obsidian/90 backdrop-blur-md border-b border-slate-800/80 shadow-lg">
+    <!-- STICKY TOP OFFER STRIP -->
+    <div class="bg-gradient-to-r from-orange-700 via-red-700 to-orange-700 text-amber-50 text-[11px] sm:text-xs font-semibold text-center py-1.5 px-3 tracking-wide">
+        ✨ Royal Feast Offer: <span class="text-amber-300 underline decoration-amber-300/60">FREE Delivery</span> on orders above ₹499 • Freshly Cooked to Order
+    </div>
+
+    <!-- STICKY TOP HEADER (Live Total & Place Order Button) -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-orange-200/80 shadow-sm">
         <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <!-- Brand -->
             <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-                    <i data-lucide="utensils" class="w-5 h-5 text-slate-950"></i>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-700 flex items-center justify-center shadow-md shadow-orange-500/25 shrink-0">
+                    <i data-lucide="utensils" class="w-5 h-5 text-white"></i>
                 </div>
                 <div class="leading-tight">
-                    <h1 class="font-serif font-bold text-base sm:text-lg text-white tracking-wide">Spice &amp; Slice</h1>
-                    <p class="text-[10px] sm:text-xs text-amber-400 font-medium tracking-wider uppercase">Royal Kitchen</p>
+                    <h1 class="font-serif font-extrabold text-base sm:text-xl text-stone-900 tracking-tight">Spice &amp; Slice</h1>
+                    <p class="text-[10px] sm:text-xs text-orange-700 font-bold tracking-widest uppercase">Royal Kitchen</p>
                 </div>
             </div>
 
             <!-- Live Total & Place Order Button -->
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3.5">
                 <div class="text-right">
-                    <p class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Live Total</p>
-                    <p id="header-total" class="text-sm sm:text-lg font-extrabold text-amber-400 leading-none">₹0</p>
+                    <p class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">Live Total</p>
+                    <p id="header-total" class="text-base sm:text-xl font-extrabold text-orange-700 leading-none">₹0</p>
                 </div>
                 <button 
                     id="top-place-order-btn"
                     onclick="openCheckoutModal()"
-                    class="flex items-center gap-1.5 sm:gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-2.5 rounded-xl transition-all active:scale-95 shadow-lg shadow-orange-500/25"
+                    class="flex items-center gap-1.5 sm:gap-2 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-2.5 rounded-xl transition-all active:scale-95 shadow-md shadow-orange-600/25"
                 >
                     <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                     <span>Place Order</span>
-                    <span id="header-count" class="bg-slate-950 text-amber-400 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+                    <span id="header-count" class="bg-white text-orange-700 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">0</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- HERO SECTION -->
-    <section class="relative overflow-hidden border-b border-slate-800/60">
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-900/25 via-obsidian to-obsidian"></div>
-        <div class="max-w-4xl mx-auto px-4 py-10 sm:py-12 relative z-10 text-center">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-4">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tap any category to explore &amp; tick items
+    <section class="relative bg-gradient-to-b from-orange-50/90 via-amber-50/40 to-cream border-b border-orange-100">
+        <div class="max-w-4xl mx-auto px-4 py-8 sm:py-11 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-orange-200 text-orange-700 text-xs font-bold mb-4 shadow-sm">
+                <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-500"></i> Tap any category to explore &amp; tick items
             </span>
-            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-white mb-3 leading-tight">
-                Authentic <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-500">Indian Flavors</span> &amp; Artisan Fast Food
+            <h2 class="font-serif text-3xl sm:text-5xl font-extrabold text-stone-900 mb-3 leading-tight">
+                Royal <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-red-600">Indian Flavors</span> &amp; Artisan Fast Food
             </h2>
-            <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto mb-6">
-                Handcrafted pizzas, loaded burgers, smoky tandoori platters &amp; royal biryanis. Select your favorites and order directly on WhatsApp.
+            <p class="text-stone-600 text-sm sm:text-base max-w-xl mx-auto mb-6 font-medium">
+                Handcrafted pizzas, loaded burgers, smoky tandoori platters &amp; dum biryanis. Your selection stays saved automatically!
             </p>
             
-            <!-- Quick Filter / Search Bar -->
-            <div class="max-w-md mx-auto flex items-center gap-2 bg-cardbg border border-slate-700/80 rounded-2xl p-1.5 shadow-xl">
-                <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-2.5"></i>
+            <!-- Search Bar -->
+            <div class="max-w-md mx-auto flex items-center gap-2 bg-white border-2 border-orange-200 focus-within:border-orange-500 rounded-2xl p-1.5 shadow-md shadow-orange-900/5 transition-colors">
+                <i data-lucide="search" class="w-5 h-5 text-orange-500 ml-2.5"></i>
                 <input 
                     type="text" 
                     id="menu-search" 
                     onkeyup="filterMenu()"
                     placeholder="Search Pizza, Biryani, Burger, Paneer..." 
-                    class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none py-2 px-1"
+                    class="w-full bg-transparent text-sm text-stone-800 placeholder-stone-400 focus:outline-none py-2 px-1 font-medium"
                 >
-                <button onclick="clearSearch()" id="clear-search-btn" class="hidden p-1.5 text-slate-400 hover:text-white">
+                <button onclick="clearSearch()" id="clear-search-btn" class="hidden p-1.5 text-stone-400 hover:text-stone-800">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
     </section>
 
-    <!-- MAIN MENU ACCORDION CONTAINER -->
-    <main class="max-w-4xl w-full mx-auto px-4 py-8 flex-grow">
-        <!-- Quick Info Pills -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 text-xs text-slate-400">
-            <div class="flex items-center gap-4">
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 border-2 border-emerald-500 rounded-sm flex items-center justify-center"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span></span> Pure Veg</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 border-2 border-rose-500 rounded-sm flex items-center justify-center"><span class="w-1.5 h-1.5 bg-rose-500 rounded-full"></span></span> Non-Veg</span>
+    <!-- MAIN MENU CONTAINER -->
+    <main class="max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex-grow">
+        <!-- Filter Pills & Quick Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <!-- Dietary Filter -->
+            <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-stone-200 shadow-sm">
+                <button onclick="setDietFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white transition">All</button>
+                <button onclick="setDietFilter('veg')" id="filter-veg" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Veg Only
+                </button>
+                <button onclick="setDietFilter('nonveg')" id="filter-nonveg" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-rose-50 hover:text-rose-700 transition">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Non-Veg
+                </button>
             </div>
-            <div class="flex items-center gap-2">
-                <button onclick="toggleAllSections(true)" class="text-amber-400 hover:underline font-medium">Expand All</button>
-                <span>•</span>
-                <button onclick="toggleAllSections(false)" class="text-slate-400 hover:text-white">Collapse All</button>
+
+            <!-- Expand / Clear Controls -->
+            <div class="flex items-center gap-3 text-xs font-semibold">
+                <button onclick="toggleAllSections(true)" class="text-orange-700 hover:underline">Expand All</button>
+                <span class="text-stone-300">|</span>
+                <button onclick="toggleAllSections(false)" class="text-stone-500 hover:text-stone-800">Collapse All</button>
+                <span class="text-stone-300">|</span>
+                <button onclick="clearCart()" id="clear-cart-btn" class="hidden text-rose-600 hover:text-rose-700 items-center gap-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Cart
+                </button>
+            </div>
+        </div>
+
+        <!-- Free Delivery Progress Bar (Dynamic) -->
+        <div id="delivery-banner" class="mb-5 bg-white border border-orange-200 rounded-2xl p-3.5 shadow-sm flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                <i data-lucide="bike" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-grow">
+                <p id="delivery-text" class="text-xs sm:text-sm font-bold text-stone-800">Add ₹499 more for <span class="text-emerald-600">FREE Delivery!</span></p>
+                <div class="w-full h-1.5 bg-stone-100 rounded-full mt-1.5 overflow-hidden">
+                    <div id="delivery-progress" class="h-full bg-gradient-to-r from-orange-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
             </div>
         </div>
 
@@ -164,112 +191,119 @@
         <div id="menu-container" class="space-y-4"></div>
 
         <!-- Empty Search State -->
-        <div id="no-results" class="hidden text-center py-12 bg-cardbg/50 rounded-2xl border border-slate-800">
-            <i data-lucide="search-x" class="w-12 h-12 text-slate-600 mx-auto mb-3"></i>
-            <h3 class="text-lg font-semibold text-white">No dishes found</h3>
-            <p class="text-sm text-slate-400 mt-1">Try searching for another dish like "Pizza", "Burger" or "Paneer".</p>
+        <div id="no-results" class="hidden text-center py-14 bg-white rounded-2xl border border-stone-200 shadow-sm">
+            <i data-lucide="search-x" class="w-12 h-12 text-stone-300 mx-auto mb-3"></i>
+            <h3 class="text-lg font-bold text-stone-800">No dishes found</h3>
+            <p class="text-sm text-stone-500 mt-1">Try searching for "Pizza", "Burger", "Biryani" or change the Veg/Non-Veg filter.</p>
         </div>
     </main>
 
     <!-- FOOTER (Powered By InfiniteBB) -->
-    <footer class="border-t border-slate-800/80 bg-slate-950/80 mt-12 py-8 px-4 text-center">
+    <footer class="border-t border-orange-200/70 bg-white mt-12 py-8 px-4 text-center">
         <div class="max-w-4xl mx-auto">
-            <p class="font-serif text-lg text-white font-semibold mb-1">Spice &amp; Slice Royal Kitchen</p>
-            <p class="text-xs text-slate-400 mb-4">Fast Delivery • Fresh Ingredients • Direct WhatsApp Ordering</p>
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cardbg border border-slate-800 text-xs">
-                <span class="text-slate-400">Powered By</span>
-                <span class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500 tracking-wide">InfiniteBB (algum)</span>
+            <p class="font-serif text-xl text-stone-900 font-extrabold mb-1">Spice &amp; Slice Royal Kitchen</p>
+            <p class="text-xs text-stone-500 font-medium mb-4">Hygienic Kitchen • Fast Delivery • Direct WhatsApp Ordering</p>
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 border border-orange-200 text-xs shadow-sm">
+                <span class="text-stone-600 font-medium">Powered By</span>
+                <span class="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-red-700 tracking-wide">InfiniteBB (algum)</span>
             </div>
         </div>
     </footer>
 
     <!-- CHECKOUT / WHATSAPP ORDER MODAL -->
-    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="bg-cardbg border border-slate-700 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm">
+        <div class="bg-white border border-stone-200 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-orange-50/70">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                         <i data-lucide="message-circle" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-white text-lg">Complete Your Order</h3>
-                        <p class="text-[11px] text-slate-400">Direct WhatsApp Checkout (+91 7352185767)</p>
+                        <h3 class="font-bold text-stone-900 text-lg">Complete Your Order</h3>
+                        <p class="text-[11px] text-stone-500 font-medium">Direct WhatsApp Checkout (+91 7352185767)</p>
                     </div>
                 </div>
-                <button onclick="closeCheckoutModal()" class="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition">
+                <button onclick="closeCheckoutModal()" class="p-2 rounded-full hover:bg-stone-200/70 text-stone-500 hover:text-stone-900 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Modal Body (Scrollable) -->
+            <!-- Modal Body -->
             <div class="p-6 overflow-y-auto space-y-5 flex-grow">
                 <!-- Selected Items Summary -->
-                <div class="bg-slate-900/70 rounded-2xl p-4 border border-slate-800">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3 flex items-center justify-between">
+                <div class="bg-orange-50/60 rounded-2xl p-4 border border-orange-200/80">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-orange-800 mb-3 flex items-center justify-between">
                         <span>Your Selected Items</span>
-                        <span id="modal-item-count" class="text-slate-400 font-normal">0 items</span>
+                        <span id="modal-item-count" class="text-stone-600 font-semibold">0 items</span>
                     </h4>
                     <div id="modal-cart-list" class="space-y-2.5 max-h-40 overflow-y-auto pr-1 text-sm">
                         <!-- Injected via JS -->
                     </div>
-                    <div class="border-t border-slate-800 mt-3 pt-3 flex items-center justify-between">
-                        <span class="font-semibold text-slate-300">Grand Total</span>
-                        <span id="modal-grand-total" class="text-xl font-extrabold text-amber-400">₹0</span>
+                    <div class="border-t border-orange-200 mt-3 pt-3 flex items-center justify-between text-xs text-stone-600 font-medium mb-1">
+                        <span>Delivery Charge</span>
+                        <span id="modal-delivery-fee" class="font-bold text-emerald-700">FREE</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-stone-900">Grand Total</span>
+                        <span id="modal-grand-total" class="text-xl font-extrabold text-orange-700">₹0</span>
                     </div>
                 </div>
 
                 <!-- Customer Details Form -->
-                <form id="order-form" onsubmit="submitWhatsAppOrder(event)" class="space-y-4">
+                <form id="order-form" onsubmit="submitWhatsAppOrder(event)" class="space-y-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
                         <div class="relative">
-                            <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                            <input type="text" id="cust-name" required placeholder="e.g. Rahul Kumar" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition">
+                            <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3.5"></i>
+                            <input type="text" id="cust-name" required oninput="saveCustomerDetails()" placeholder="e.g. Rahul Kumar" class="w-full bg-stone-50 border border-stone-300 focus:border-orange-500 focus:bg-white rounded-xl pl-10 pr-4 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none transition font-medium">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">Phone Number <span class="text-rose-500">*</span></label>
                         <div class="relative">
-                            <i data-lucide="phone" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                            <input type="tel" id="cust-phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition">
+                            <i data-lucide="phone" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3.5"></i>
+                            <input type="tel" id="cust-phone" required oninput="saveCustomerDetails()" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full bg-stone-50 border border-stone-300 focus:border-orange-500 focus:bg-white rounded-xl pl-10 pr-4 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none transition font-medium">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Full Delivery Address <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">Full Delivery Address <span class="text-rose-500">*</span></label>
                         <div class="relative">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                            <textarea id="cust-address" required rows="2" placeholder="House/Flat No, Street, Landmark, Area..." class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition resize-none"></textarea>
+                            <i data-lucide="map-pin" class="w-4 h-4 text-stone-400 absolute left-3.5 top-3.5"></i>
+                            <textarea id="cust-address" required oninput="saveCustomerDetails()" rows="2" placeholder="House/Flat No, Street, Landmark, Area..." class="w-full bg-stone-50 border border-stone-300 focus:border-orange-500 focus:bg-white rounded-xl pl-10 pr-4 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none transition resize-none font-medium"></textarea>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Special Instructions (Optional)</label>
-                        <input type="text" id="cust-note" placeholder="e.g. Make it less spicy, extra oregano..." class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition">
+                        <label class="block text-xs font-bold text-stone-700 mb-1">Special Instructions (Optional)</label>
+                        <input type="text" id="cust-note" oninput="saveCustomerDetails()" placeholder="e.g. Make it less spicy, extra oregano..." class="w-full bg-stone-50 border border-stone-300 focus:border-orange-500 focus:bg-white rounded-xl px-4 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none transition font-medium">
                     </div>
 
-                    <!-- Submit Button -->
-                    <button type="submit" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/25 transition-all active:scale-[0.98] text-sm sm:text-base mt-2">
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/25 transition-all active:scale-[0.98] text-sm sm:text-base mt-2">
                         <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>Place Order via WhatsApp</span>
+                        <span>Send Order on WhatsApp</span>
                     </button>
-                    <p class="text-[11px] text-center text-slate-400">Tapping above will open WhatsApp with your order ready to send.</p>
+                    <p class="text-[11px] text-center text-stone-500">Opens WhatsApp with your formatted order ready to send.</p>
                 </form>
             </div>
         </div>
     </div>
 
     <!-- CUSTOM TOAST NOTIFICATION -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2.5 bg-slate-900 border border-amber-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium">
-        <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400"></i>
-        <span id="toast-msg">Please select at least one item!</span>
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2.5 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium border border-stone-700">
+        <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+        <span id="toast-msg">Notification</span>
     </div>
 
     <script>
-        // Restaurant WhatsApp Number
+        // Config
         const RESTAURANT_WHATSAPP = "917352185767";
+        const FREE_DELIVERY_THRESHOLD = 499;
+        const DELIVERY_CHARGE = 39;
+        const STORAGE_CART_KEY = "spice_slice_cart_v2";
+        const STORAGE_CUST_KEY = "spice_slice_customer_v2";
 
         // Rich Example Menu Data
         const menuData = [
@@ -278,13 +312,13 @@
                 title: "Artisan Pizzas",
                 subtitle: "Hand-tossed crust with 100% mozzarella",
                 icon: "pizza",
-                color: "from-orange-500 to-red-500",
+                color: "from-orange-500 to-red-600",
                 items: [
-                    { id: "p1", name: "Margherita Classic", price: 199, veg: true, desc: "Rich San Marzano tomato sauce, fresh basil & gooey mozzarella cheese." },
-                    { id: "p2", name: "Tandoori Paneer Tikka Pizza", price: 329, veg: true, desc: "Smoky paneer tikka, crunchy capsicum, red onions & spicy tandoori mayo." },
-                    { id: "p3", name: "Farmhouse Loaded Feast", price: 299, veg: true, desc: "Sweet corn, black olives, jalapenos, bell peppers & mushrooms." },
-                    { id: "p4", name: "Chicken Tikka Supreme", price: 379, veg: false, desc: "Char-grilled chicken chunks, caramelized onions & double cheese burst." },
-                    { id: "p5", name: "Spicy Peri-Peri Chicken Pizza", price: 399, veg: false, desc: "Fiery peri-peri chicken, red paprika & creamy garlic dip drizzle." }
+                    { id: "p1", name: "Margherita Classic", price: 199, veg: true, tag: "Classic", desc: "Rich tomato sauce, fresh basil & gooey mozzarella cheese." },
+                    { id: "p2", name: "Tandoori Paneer Tikka Pizza", price: 329, veg: true, tag: "Bestseller", desc: "Smoky paneer tikka, crunchy capsicum, red onions & tandoori mayo." },
+                    { id: "p3", name: "Farmhouse Loaded Feast", price: 299, veg: true, tag: "", desc: "Sweet corn, black olives, jalapenos, bell peppers & mushrooms." },
+                    { id: "p4", name: "Chicken Tikka Supreme", price: 379, veg: false, tag: "Bestseller", desc: "Char-grilled chicken chunks, caramelized onions & double cheese burst." },
+                    { id: "p5", name: "Spicy Peri-Peri Chicken Pizza", price: 399, veg: false, tag: "Spicy", desc: "Fiery peri-peri chicken, red paprika & creamy garlic dip drizzle." }
                 ]
             },
             {
@@ -292,13 +326,13 @@
                 title: "Gourmet Burgers",
                 subtitle: "Served in toasted brioche buns with signature sauces",
                 icon: "sandwich",
-                color: "from-amber-500 to-orange-500",
+                color: "from-amber-500 to-orange-600",
                 items: [
-                    { id: "b1", name: "Aloo Tikki Crispy Crunch", price: 89, veg: true, desc: "Golden spiced potato patty, fresh lettuce, onions & tangy tamarind mayo." },
-                    { id: "b2", name: "Royal Paneer Makhani Burger", price: 169, veg: true, desc: "Crispy paneer slab tossed in creamy butter makhani gravy with slaw." },
-                    { id: "b3", name: "Double Cheese Veg Lava", price: 149, veg: true, desc: "Two crispy veggie patties layered with melted cheddar & smoky chipotle." },
-                    { id: "b4", name: "Crispy Chicken Zinger", price: 189, veg: false, desc: "Buttermilk fried chicken breast, jalapenos, iceberg lettuce & garlic aioli." },
-                    { id: "b5", name: "BBQ Chicken Monster Burger", price: 239, veg: false, desc: "Juicy grilled chicken patty, smoky BBQ glaze, double cheese & caramelized onion." }
+                    { id: "b1", name: "Aloo Tikki Crispy Crunch", price: 89, veg: true, tag: "Value", desc: "Golden spiced potato patty, fresh lettuce, onions & tangy tamarind mayo." },
+                    { id: "b2", name: "Royal Paneer Makhani Burger", price: 169, veg: true, tag: "Chef Special", desc: "Crispy paneer slab tossed in creamy butter makhani gravy with slaw." },
+                    { id: "b3", name: "Double Cheese Veg Lava", price: 149, veg: true, tag: "", desc: "Two crispy veggie patties layered with melted cheddar & smoky chipotle." },
+                    { id: "b4", name: "Crispy Chicken Zinger", price: 189, veg: false, tag: "Bestseller", desc: "Buttermilk fried chicken breast, jalapenos, iceberg lettuce & garlic aioli." },
+                    { id: "b5", name: "BBQ Chicken Monster Burger", price: 239, veg: false, tag: "", desc: "Juicy grilled chicken patty, smoky BBQ glaze, double cheese & caramelized onion." }
                 ]
             },
             {
@@ -306,14 +340,14 @@
                 title: "Indian Main Course & Tandoor",
                 subtitle: "Authentic slow-cooked gravies & charcoal specials",
                 icon: "flame",
-                color: "from-red-500 to-rose-600",
+                color: "from-red-600 to-rose-700",
                 items: [
-                    { id: "i1", name: "Paneer Butter Masala", price: 260, veg: true, desc: "Soft cottage cheese cubes simmered in rich, velvety tomato-cashew butter gravy." },
-                    { id: "i2", name: "Dal Makhani (Slow Cooked)", price: 220, veg: true, desc: "Black lentils slow-cooked overnight with cream, butter & aromatic spices." },
-                    { id: "i3", name: "Kadhai Paneer", price: 270, veg: true, desc: "Paneer tossed with crunchy bell peppers & freshly pounded coriander spices." },
-                    { id: "i4", name: "Butter Chicken (Murgh Makhani)", price: 320, veg: false, desc: "Tender tandoori chicken pieces in a creamy, mildly spiced tomato gravy." },
-                    { id: "i5", name: "Tandoori Chicken (Half / 4 pcs)", price: 299, veg: false, desc: "Overnight marinated chicken roasted in clay oven with mint chutney." },
-                    { id: "i6", name: "Butter Garlic Naan", price: 55, veg: true, desc: "Soft tandoor-baked flatbread brushed with roasted garlic butter." }
+                    { id: "i1", name: "Paneer Butter Masala", price: 260, veg: true, tag: "Bestseller", desc: "Soft cottage cheese cubes simmered in velvety tomato-cashew butter gravy." },
+                    { id: "i2", name: "Dal Makhani (Slow Cooked)", price: 220, veg: true, tag: "Must Try", desc: "Black lentils slow-cooked overnight with cream, butter & aromatic spices." },
+                    { id: "i3", name: "Kadhai Paneer", price: 270, veg: true, tag: "", desc: "Paneer tossed with crunchy bell peppers & freshly pounded coriander spices." },
+                    { id: "i4", name: "Butter Chicken (Murgh Makhani)", price: 320, veg: false, tag: "Bestseller", desc: "Tender tandoori chicken pieces in a creamy, mildly spiced tomato gravy." },
+                    { id: "i5", name: "Tandoori Chicken (Half / 4 pcs)", price: 299, veg: false, tag: "Smoky", desc: "Overnight marinated chicken roasted in clay oven with mint chutney." },
+                    { id: "i6", name: "Butter Garlic Naan", price: 55, veg: true, tag: "", desc: "Soft tandoor-baked flatbread brushed with roasted garlic butter." }
                 ]
             },
             {
@@ -321,12 +355,12 @@
                 title: "Royal Dum Biryani",
                 subtitle: "Long-grain aged basmati cooked with saffron & herbs",
                 icon: "utensils-crossed",
-                color: "from-yellow-500 to-amber-600",
+                color: "from-yellow-600 to-amber-700",
                 items: [
-                    { id: "br1", name: "Subz Hyderabadi Dum Biryani", price: 210, veg: true, desc: "Fragrant basmati rice layered with spiced seasonal veggies, served with raita." },
-                    { id: "br2", name: "Paneer Tikka Biryani", price: 260, veg: true, desc: "Smoky paneer tikka layered with saffron rice, caramelized onions & mint." },
-                    { id: "br3", name: "Chicken Dum Biryani", price: 290, veg: false, desc: "Classic juicy marinated chicken slow-cooked on dum with aromatic whole spices." },
-                    { id: "br4", name: "Royal Mutton Biryani", price: 390, veg: false, desc: "Melt-in-mouth spiced mutton pieces with rich saffron basmati & salan." }
+                    { id: "br1", name: "Subz Hyderabadi Dum Biryani", price: 210, veg: true, tag: "", desc: "Fragrant basmati rice layered with spiced seasonal veggies, served with raita." },
+                    { id: "br2", name: "Paneer Tikka Biryani", price: 260, veg: true, tag: "Chef Special", desc: "Smoky paneer tikka layered with saffron rice, caramelized onions & mint." },
+                    { id: "br3", name: "Chicken Dum Biryani", price: 290, veg: false, tag: "Bestseller", desc: "Classic juicy marinated chicken slow-cooked on dum with aromatic whole spices." },
+                    { id: "br4", name: "Royal Mutton Biryani", price: 390, veg: false, tag: "Premium", desc: "Melt-in-mouth spiced mutton pieces with rich saffron basmati & salan." }
                 ]
             },
             {
@@ -334,12 +368,12 @@
                 title: "Momos, Fries & Starters",
                 subtitle: "Crispy bites & street-style favorites",
                 icon: "cookie",
-                color: "from-emerald-500 to-teal-600",
+                color: "from-emerald-600 to-teal-700",
                 items: [
-                    { id: "s1", name: "Peri-Peri Cheese Fries", price: 149, veg: true, desc: "Crispy golden fries dusted with peri-peri spice & drizzled with warm cheese." },
-                    { id: "s2", name: "Veg Kurkure Momos (8 pcs)", price: 139, veg: true, desc: "Crunchy coated stuffed momos served with fiery red garlic chutney." },
-                    { id: "s3", name: "Chicken Tandoori Momos (8 pcs)", price: 179, veg: false, desc: "Char-grilled chicken momos tossed in creamy spicy tandoori marinade." },
-                    { id: "s4", name: "Chilli Paneer Dry", price: 230, veg: true, desc: "Indo-Chinese style crispy paneer tossed with soy, garlic & green chillies." }
+                    { id: "s1", name: "Peri-Peri Cheese Fries", price: 149, veg: true, tag: "Popular", desc: "Crispy golden fries dusted with peri-peri spice & drizzled with warm cheese." },
+                    { id: "s2", name: "Veg Kurkure Momos (8 pcs)", price: 139, veg: true, tag: "Crunchy", desc: "Crunchy coated stuffed momos served with fiery red garlic chutney." },
+                    { id: "s3", name: "Chicken Tandoori Momos (8 pcs)", price: 179, veg: false, tag: "Bestseller", desc: "Char-grilled chicken momos tossed in creamy spicy tandoori marinade." },
+                    { id: "s4", name: "Chilli Paneer Dry", price: 230, veg: true, tag: "", desc: "Indo-Chinese style crispy paneer tossed with soy, garlic & green chillies." }
                 ]
             },
             {
@@ -347,27 +381,94 @@
                 title: "Mocktails, Shakes & Desserts",
                 subtitle: "Chilled refreshers & sweet endings",
                 icon: "cup-soda",
-                color: "from-sky-500 to-indigo-500",
+                color: "from-sky-600 to-indigo-600",
                 items: [
-                    { id: "d1", name: "Virgin Mint Mojito", price: 99, veg: true, desc: "Fresh crushed mint leaves, zesty lime, sugar syrup & sparkling soda." },
-                    { id: "d2", name: "Thick Belgian Chocolate Shake", price: 149, veg: true, desc: "Rich dark chocolate blended with creamy vanilla ice cream & choco chips." },
-                    { id: "d3", name: "Oreo Crunch Cold Coffee", price: 129, veg: true, desc: "Classic chilled espresso shake topped with crushed Oreo cookies." },
-                    { id: "d4", name: "Hot Gulab Jamun (2 pcs)", price: 79, veg: true, desc: "Soft milk-solid dumplings soaked in warm cardamom-rose sugar syrup." }
+                    { id: "d1", name: "Virgin Mint Mojito", price: 99, veg: true, tag: "Chilled", desc: "Fresh crushed mint leaves, zesty lime, sugar syrup & sparkling soda." },
+                    { id: "d2", name: "Thick Belgian Chocolate Shake", price: 149, veg: true, tag: "Bestseller", desc: "Rich dark chocolate blended with creamy vanilla ice cream & choco chips." },
+                    { id: "d3", name: "Oreo Crunch Cold Coffee", price: 129, veg: true, tag: "", desc: "Classic chilled espresso shake topped with crushed Oreo cookies." },
+                    { id: "d4", name: "Hot Gulab Jamun (2 pcs)", price: 79, veg: true, tag: "Sweet", desc: "Soft milk-solid dumplings soaked in warm cardamom-rose sugar syrup." }
                 ]
             }
         ];
 
-        // Cart state: { itemId: { item object, qty } }
+        // State
         let cart = {};
-        // Keep track of open accordion IDs
-        let openSections = new Set(["pizza"]); // Open Pizza by default for great first impression
+        let openSections = new Set(["pizza"]);
+        let dietFilter = "all"; // 'all', 'veg', 'nonveg'
 
-        // Initialize Page
+        // Load from LocalStorage on Startup
         document.addEventListener("DOMContentLoaded", () => {
+            loadFromStorage();
             renderMenu();
             updateTotalsUI();
             lucide.createIcons();
         });
+
+        function loadFromStorage() {
+            try {
+                const savedCart = localStorage.getItem(STORAGE_CART_KEY);
+                if (savedCart) {
+                    const parsed = JSON.parse(savedCart);
+                    // Validate items still exist in menuData
+                    Object.keys(parsed).forEach(id => {
+                        const found = findItemById(id);
+                        if (found && parsed[id].qty > 0) {
+                            cart[id] = { item: found, qty: parsed[id].qty };
+                        }
+                    });
+                }
+                const savedCust = localStorage.getItem(STORAGE_CUST_KEY);
+                if (savedCust) {
+                    const c = JSON.parse(savedCust);
+                    if (c.name) document.getElementById("cust-name").value = c.name;
+                    if (c.phone) document.getElementById("cust-phone").value = c.phone;
+                    if (c.address) document.getElementById("cust-address").value = c.address;
+                    if (c.note) document.getElementById("cust-note").value = c.note;
+                }
+            } catch (e) {
+                console.warn("LocalStorage load error:", e);
+            }
+        }
+
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+            } catch (e) {
+                console.warn("LocalStorage save error:", e);
+            }
+        }
+
+        function saveCustomerDetails() {
+            try {
+                const cust = {
+                    name: document.getElementById("cust-name").value,
+                    phone: document.getElementById("cust-phone").value,
+                    address: document.getElementById("cust-address").value,
+                    note: document.getElementById("cust-note").value
+                };
+                localStorage.setItem(STORAGE_CUST_KEY, JSON.stringify(cust));
+            } catch (e) {}
+        }
+
+        // Dietary Filter Switch
+        function setDietFilter(type) {
+            dietFilter = type;
+            const btns = {
+                all: document.getElementById("filter-all"),
+                veg: document.getElementById("filter-veg"),
+                nonveg: document.getElementById("filter-nonveg")
+            };
+
+            Object.values(btns).forEach(b => {
+                b.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:bg-stone-100 transition";
+            });
+
+            if (type === "all") btns.all.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white transition shadow-sm";
+            if (type === "veg") btns.veg.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition shadow-sm";
+            if (type === "nonveg") btns.nonveg.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition shadow-sm";
+
+            renderMenu(document.getElementById("menu-search").value);
+        }
 
         // Render Accordion Menu Sections
         function renderMenu(filterText = "") {
@@ -379,12 +480,15 @@
             const query = filterText.trim().toLowerCase();
 
             menuData.forEach(section => {
-                // Filter items if search is active
-                const filteredItems = section.items.filter(item => 
-                    item.name.toLowerCase().includes(query) || 
-                    item.desc.toLowerCase().includes(query) ||
-                    section.title.toLowerCase().includes(query)
-                );
+                const filteredItems = section.items.filter(item => {
+                    const matchesSearch = item.name.toLowerCase().includes(query) ||
+                                          item.desc.toLowerCase().includes(query) ||
+                                          section.title.toLowerCase().includes(query);
+                    const matchesDiet = dietFilter === "all" ||
+                                        (dietFilter === "veg" && item.veg) ||
+                                        (dietFilter === "nonveg" && !item.veg);
+                    return matchesSearch && matchesDiet;
+                });
 
                 if (filteredItems.length === 0) return;
                 totalVisibleSections++;
@@ -393,43 +497,41 @@
                 const selectedInSection = filteredItems.reduce((acc, item) => acc + (cart[item.id] ? cart[item.id].qty : 0), 0);
 
                 const sectionEl = document.createElement("div");
-                sectionEl.className = `bg-cardbg border border-slate-800/90 rounded-2xl overflow-hidden shadow-lg transition-all ${isOpen ? 'open border-slate-700' : ''}`;
+                sectionEl.className = `bg-white border ${isOpen ? 'open border-orange-300 shadow-md' : 'border-stone-200 shadow-sm'} rounded-2xl overflow-hidden transition-all`;
                 sectionEl.id = `section-${section.id}`;
 
-                // Section Header Button (Tap to expand/collapse)
                 const headerBtn = `
                     <button 
                         onclick="toggleSection('${section.id}')"
-                        class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-800/40 transition-colors"
+                        class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-orange-50/40 transition-colors"
                     >
                         <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center text-white shadow-md shrink-0">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center text-white shadow-sm shrink-0">
                                 <i data-lucide="${section.icon}" class="w-5 h-5"></i>
                             </div>
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-serif font-bold text-lg text-white">${section.title}</h3>
-                                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${filteredItems.length} items</span>
-                                    ${selectedInSection > 0 ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">${selectedInSection} selected</span>` : ''}
+                                    <h3 class="font-serif font-extrabold text-lg sm:text-xl text-stone-900">${section.title}</h3>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">${filteredItems.length} items</span>
+                                    ${selectedInSection > 0 ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 border border-orange-200">${selectedInSection} added</span>` : ''}
                                 </div>
-                                <p class="text-xs text-slate-400 mt-0.5">${section.subtitle}</p>
+                                <p class="text-xs text-stone-500 mt-0.5 font-medium">${section.subtitle}</p>
                             </div>
                         </div>
-                        <div class="w-8 h-8 rounded-full bg-slate-800/80 flex items-center justify-center text-slate-300 shrink-0">
+                        <div class="w-8 h-8 rounded-full bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-700 shrink-0">
                             <i data-lucide="chevron-down" class="w-5 h-5 chevron-icon"></i>
                         </div>
                     </button>
                 `;
 
-                // Section Items List
-                let itemsHTML = `<div class="accordion-content ${isOpen ? 'open' : ''} border-t border-slate-800/70 bg-slate-900/30"><div class="divide-y divide-slate-800/60">`;
+                let itemsHTML = `<div class="accordion-content ${isOpen ? 'open' : ''} border-t border-stone-100"><div class="divide-y divide-stone-100">`;
 
                 filteredItems.forEach(item => {
                     const isChecked = !!cart[item.id];
                     const qty = isChecked ? cart[item.id].qty : 0;
 
                     itemsHTML += `
-                        <div class="p-4 sm:px-5 flex items-start justify-between gap-4 transition-colors ${isChecked ? 'bg-amber-500/5' : 'hover:bg-slate-800/20'}">
+                        <div class="p-4 sm:px-5 flex items-start justify-between gap-4 transition-colors ${isChecked ? 'bg-orange-50/70' : 'hover:bg-stone-50/80'}">
                             <!-- Checkbox + Item Details -->
                             <label class="flex items-start gap-3.5 cursor-pointer flex-grow select-none">
                                 <div class="relative flex items-center mt-0.5 shrink-0">
@@ -437,34 +539,35 @@
                                         type="checkbox" 
                                         ${isChecked ? 'checked' : ''}
                                         onchange="toggleItem('${item.id}')"
-                                        class="w-5 h-5 rounded-md border-slate-600 text-amber-500 focus:ring-amber-500 focus:ring-offset-0 bg-slate-800 cursor-pointer accent-amber-500"
+                                        class="w-5 h-5 rounded-md border-stone-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600"
                                     >
                                 </div>
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <!-- Veg / Non-Veg Symbol -->
-                                        <span class="w-3.5 h-3.5 border-2 ${item.veg ? 'border-emerald-500' : 'border-rose-500'} rounded-sm flex items-center justify-center shrink-0">
-                                            <span class="w-1.5 h-1.5 ${item.veg ? 'bg-emerald-500' : 'bg-rose-500'} rounded-full"></span>
+                                        <span class="w-3.5 h-3.5 border-2 ${item.veg ? 'border-emerald-600' : 'border-rose-600'} rounded-sm flex items-center justify-center shrink-0">
+                                            <span class="w-1.5 h-1.5 ${item.veg ? 'bg-emerald-600' : 'bg-rose-600'} rounded-full"></span>
                                         </span>
-                                        <span class="font-semibold text-sm sm:text-base text-white">${item.name}</span>
+                                        <span class="font-bold text-sm sm:text-base text-stone-900">${item.name}</span>
+                                        ${item.tag ? `<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${item.tag}</span>` : ''}
                                     </div>
-                                    <p class="text-xs text-slate-400 leading-relaxed max-w-lg">${item.desc}</p>
-                                    <p class="text-sm font-bold text-amber-400 pt-0.5">₹${item.price}</p>
+                                    <p class="text-xs text-stone-500 leading-relaxed max-w-lg font-medium">${item.desc}</p>
+                                    <p class="text-sm sm:text-base font-extrabold text-orange-700 pt-0.5">₹${item.price}</p>
                                 </div>
                             </label>
 
-                            <!-- Quantity Controls (Only shown when ticked) -->
+                            <!-- Quantity Controls -->
                             <div class="shrink-0 flex flex-col items-end justify-center self-center">
                                 ${isChecked ? `
-                                    <div class="flex items-center bg-slate-800 border border-amber-500/40 rounded-xl overflow-hidden shadow-inner">
-                                        <button type="button" onclick="changeQty('${item.id}', -1)" class="px-2.5 py-1.5 text-amber-400 hover:bg-slate-700 font-bold text-base transition">-</button>
-                                        <span class="px-2.5 text-sm font-bold text-white min-w-[28px] text-center">${qty}</span>
-                                        <button type="button" onclick="changeQty('${item.id}', 1)" class="px-2.5 py-1.5 text-amber-400 hover:bg-slate-700 font-bold text-base transition">+</button>
+                                    <div class="flex items-center bg-white border-2 border-orange-500 rounded-xl overflow-hidden shadow-sm">
+                                        <button type="button" onclick="changeQty('${item.id}', -1)" class="px-2.5 py-1 text-orange-700 hover:bg-orange-50 font-extrabold text-base transition">-</button>
+                                        <span class="px-2.5 text-sm font-extrabold text-stone-900 min-w-[28px] text-center">${qty}</span>
+                                        <button type="button" onclick="changeQty('${item.id}', 1)" class="px-2.5 py-1 text-orange-700 hover:bg-orange-50 font-extrabold text-base transition">+</button>
                                     </div>
-                                    <span class="text-[10px] text-slate-400 mt-1 font-medium">₹${item.price * qty}</span>
+                                    <span class="text-[11px] text-stone-600 mt-1 font-bold">₹${item.price * qty}</span>
                                 ` : `
-                                    <button type="button" onclick="toggleItem('${item.id}')" class="px-3 py-1.5 rounded-xl border border-slate-700 hover:border-amber-500/60 text-xs font-semibold text-slate-300 hover:text-amber-400 bg-slate-800/50 transition">
-                                        + Select
+                                    <button type="button" onclick="toggleItem('${item.id}')" class="px-3.5 py-1.5 rounded-xl border-2 border-orange-200 hover:border-orange-500 hover:bg-orange-600 hover:text-white text-xs font-bold text-orange-700 bg-white transition shadow-sm">
+                                        + Add
                                     </button>
                                 `}
                             </div>
@@ -486,7 +589,7 @@
             lucide.createIcons();
         }
 
-        // Toggle Accordion Open/Close
+        // Toggle Accordion
         function toggleSection(sectionId) {
             if (openSections.has(sectionId)) {
                 openSections.delete(sectionId);
@@ -500,7 +603,6 @@
             }
         }
 
-        // Expand or Collapse All Sections
         function toggleAllSections(expand) {
             if (expand) {
                 menuData.forEach(s => openSections.add(s.id));
@@ -510,7 +612,6 @@
             renderMenu(document.getElementById("menu-search").value);
         }
 
-        // Helper: Find item by ID
         function findItemById(itemId) {
             for (const section of menuData) {
                 const found = section.items.find(i => i.id === itemId);
@@ -519,7 +620,6 @@
             return null;
         }
 
-        // Tick / Untick Item
         function toggleItem(itemId) {
             const item = findItemById(itemId);
             if (!item) return;
@@ -528,44 +628,71 @@
                 delete cart[itemId];
             } else {
                 cart[itemId] = { item, qty: 1 };
+                showToast(`Added "${item.name}" to your order!`);
             }
+            saveCartToStorage();
             updateTotalsUI();
             renderMenu(document.getElementById("menu-search").value);
         }
 
-        // Change Quantity (+/-)
         function changeQty(itemId, delta) {
             if (!cart[itemId]) return;
             cart[itemId].qty += delta;
             if (cart[itemId].qty <= 0) {
                 delete cart[itemId];
             }
+            saveCartToStorage();
             updateTotalsUI();
             renderMenu(document.getElementById("menu-search").value);
         }
 
-        // Update Header Live Total & Badge
+        function clearCart() {
+            cart = {};
+            saveCartToStorage();
+            updateTotalsUI();
+            renderMenu(document.getElementById("menu-search").value);
+            showToast("Cart cleared!");
+        }
+
         function updateTotalsUI() {
-            let totalAmount = 0;
+            let subtotal = 0;
             let totalItems = 0;
 
             Object.values(cart).forEach(entry => {
-                totalAmount += entry.item.price * entry.qty;
+                subtotal += entry.item.price * entry.qty;
                 totalItems += entry.qty;
             });
 
-            document.getElementById("header-total").textContent = `₹${totalAmount}`;
+            document.getElementById("header-total").textContent = `₹${subtotal}`;
             document.getElementById("header-count").textContent = totalItems;
 
             const orderBtn = document.getElementById("top-place-order-btn");
+            const clearBtn = document.getElementById("clear-cart-btn");
+
             if (totalItems > 0) {
                 orderBtn.classList.add("pulse-active");
+                clearBtn.classList.remove("hidden");
+                clearBtn.classList.add("flex");
             } else {
                 orderBtn.classList.remove("pulse-active");
+                clearBtn.classList.add("hidden");
+                clearBtn.classList.remove("flex");
+            }
+
+            // Free Delivery Progress Bar
+            const deliveryText = document.getElementById("delivery-text");
+            const deliveryProgress = document.getElementById("delivery-progress");
+            const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
+            deliveryProgress.style.width = `${pct}%`;
+
+            if (subtotal >= FREE_DELIVERY_THRESHOLD) {
+                deliveryText.innerHTML = `🎉 Awesome! You unlocked <span class="text-emerald-600 font-extrabold">FREE Delivery!</span>`;
+            } else {
+                const remain = FREE_DELIVERY_THRESHOLD - subtotal;
+                deliveryText.innerHTML = `Add <span class="text-orange-700 font-extrabold">₹${remain}</span> more for <span class="text-emerald-600 font-extrabold">FREE Delivery!</span>`;
             }
         }
 
-        // Search Filter
         function filterMenu() {
             const val = document.getElementById("menu-search").value;
             const clearBtn = document.getElementById("clear-search-btn");
@@ -582,48 +709,52 @@
             filterMenu();
         }
 
-        // Toast Helper
+        let toastTimeout;
         function showToast(msg) {
             const toast = document.getElementById("toast");
             document.getElementById("toast-msg").textContent = msg;
             toast.classList.remove("hidden");
             toast.classList.add("flex");
-            setTimeout(() => {
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 toast.classList.add("hidden");
                 toast.classList.remove("flex");
-            }, 2800);
+            }, 2200);
         }
 
-        // Open Checkout Modal
         function openCheckoutModal() {
             const entries = Object.values(cart);
             if (entries.length === 0) {
-                showToast("Please tick at least 1 food item to place an order!");
+                showToast("Please tick at least 1 food item first!");
                 return;
             }
 
             const listEl = document.getElementById("modal-cart-list");
             listEl.innerHTML = "";
-            let grandTotal = 0;
+            let subtotal = 0;
             let totalQty = 0;
 
             entries.forEach(({ item, qty }) => {
                 const lineTotal = item.price * qty;
-                grandTotal += lineTotal;
+                subtotal += lineTotal;
                 totalQty += qty;
                 listEl.innerHTML += `
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full ${item.veg ? 'bg-emerald-500' : 'bg-rose-500'} shrink-0"></span>
-                            <span class="text-slate-200 truncate">${item.name}</span>
-                            <span class="text-xs text-amber-400 font-bold shrink-0">×${qty}</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${item.veg ? 'bg-emerald-600' : 'bg-rose-600'} shrink-0"></span>
+                            <span class="text-stone-800 font-medium truncate">${item.name}</span>
+                            <span class="text-xs text-orange-700 font-extrabold shrink-0">×${qty}</span>
                         </div>
-                        <span class="font-semibold text-white shrink-0">₹${lineTotal}</span>
+                        <span class="font-bold text-stone-900 shrink-0">₹${lineTotal}</span>
                     </div>
                 `;
             });
 
+            const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
+            const grandTotal = subtotal + deliveryFee;
+
             document.getElementById("modal-item-count").textContent = `${totalQty} item${totalQty > 1 ? 's' : ''}`;
+            document.getElementById("modal-delivery-fee").innerHTML = deliveryFee === 0 ? `<span class="text-emerald-700">FREE</span>` : `₹${deliveryFee}`;
             document.getElementById("modal-grand-total").textContent = `₹${grandTotal}`;
 
             const modal = document.getElementById("checkout-modal");
@@ -632,7 +763,6 @@
             document.body.style.overflow = "hidden";
         }
 
-        // Close Checkout Modal
         function closeCheckoutModal() {
             const modal = document.getElementById("checkout-modal");
             modal.classList.add("hidden");
@@ -640,25 +770,29 @@
             document.body.style.overflow = "";
         }
 
-        // Format & Send Order to WhatsApp
         function submitWhatsAppOrder(e) {
             e.preventDefault();
             const entries = Object.values(cart);
             if (entries.length === 0) return;
+
+            saveCustomerDetails();
 
             const name = document.getElementById("cust-name").value.trim();
             const phone = document.getElementById("cust-phone").value.trim();
             const address = document.getElementById("cust-address").value.trim();
             const note = document.getElementById("cust-note").value.trim();
 
-            let grandTotal = 0;
+            let subtotal = 0;
             let itemsText = "";
 
             entries.forEach(({ item, qty }, index) => {
                 const sub = item.price * qty;
-                grandTotal += sub;
+                subtotal += sub;
                 itemsText += `${index + 1}. ${item.name} (${item.veg ? 'Veg' : 'Non-Veg'}) - Qty: ${qty} = ₹${sub}\n`;
             });
+
+            const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
+            const grandTotal = subtotal + deliveryFee;
 
             let message = `🍽️ *NEW ORDER - Spice & Slice Royale*\n`;
             message += `━━━━━━━━━━━━━━━━━━━━\n`;
@@ -673,6 +807,8 @@
             message += `*Order Items:*\n`;
             message += itemsText;
             message += `━━━━━━━━━━━━━━━━━━━━\n`;
+            message += `Subtotal: ₹${subtotal}\n`;
+            message += `Delivery: ${deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee}\n`;
             message += `💰 *GRAND TOTAL: ₹${grandTotal}*\n\n`;
             message += `_Powered By InfiniteBB (algum)_`;
 
